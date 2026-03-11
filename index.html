@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Consulta del Clima</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background: linear-gradient(135deg,#4facfe,#00f2fe);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:15px;
+width:350px;
+text-align:center;
+box-shadow:0px 10px 25px rgba(0,0,0,0.2);
+}
+
+h2{
+color:#333;
+}
+
+input{
+width:80%;
+padding:10px;
+border-radius:8px;
+border:1px solid #ccc;
+margin-top:10px;
+}
+
+button{
+margin-top:15px;
+padding:10px 20px;
+border:none;
+border-radius:8px;
+background:#4facfe;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#2e8ef7;
+}
+
+.resultado{
+margin-top:20px;
+font-size:18px;
+color:#444;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🌤 Consultar Clima</h2>
+
+<input type="text" id="ciudad" placeholder="Escribe una ciudad">
+
+<br>
+
+<button onclick="buscarClima()">Buscar</button>
+
+<div class="resultado" id="resultado"></div>
+
+</div>
+
+<script>
+
+function buscarClima(){
+
+let ciudad = document.getElementById("ciudad").value;
+
+// API para buscar coordenadas de la ciudad
+let geoURL = `https://geocoding-api.open-meteo.com/v1/search?name=${ciudad}&count=1&language=es&format=json`;
+
+fetch(geoURL)
+.then(res => res.json())
+.then(data => {
+
+if(!data.results){
+document.getElementById("resultado").innerHTML="Ciudad no encontrada";
+return;
+}
+
+let lat = data.results[0].latitude;
+let lon = data.results[0].longitude;
+
+// API del clima
+let climaURL = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+
+fetch(climaURL)
+.then(res => res.json())
+.then(datos => {
+
+let temp = datos.current_weather.temperature;
+let viento = datos.current_weather.windspeed;
+
+document.getElementById("resultado").innerHTML =
+`🌡 Temperatura: ${temp} °C <br>
+💨 Viento: ${viento} km/h`;
+
+});
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
